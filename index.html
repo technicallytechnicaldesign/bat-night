@@ -57,7 +57,8 @@
   #fact { top: calc(max(16px, env(safe-area-inset-top)) + 62px); width: min(620px, calc(100% - 28px)); display: flex; align-items: center; gap: 14px; padding: 12px 20px; text-align: left; font-size: 20px; line-height: 1.22; border: 5px solid #ffd23f; animation: drop .4s; }
   #fact i { font-style: normal; font-size: 50px; line-height: 1; } #fact p { margin: 0; flex: 1; } #fact em { font-style: normal; font-weight: 800; color: #c42a78; white-space: nowrap; }
   @keyframes drop { from { transform: translate(-50%, -40px); opacity: 0; } }
-  body.portrait #hint { bottom: 150px; width: max-content; max-width: 92%; }
+  #fact.slim { width: max-content; max-width: min(460px, calc(100% - 24px)); gap: 8px; padding: 5px 14px 5px 10px; font-size: 15px; line-height: 1.15; border-width: 3px; border-radius: 20px; background: rgba(255,252,246,.82); } #fact.slim i { font-size: 24px; }
+  body.portrait #hint { font-size: 16px; padding: 7px 16px; bottom: 150px; width: max-content; max-width: 92%; }
   body.portrait #meter { left: auto; right: 12px; transform: none; gap: 3px; padding: 8px; }
   @media (max-width: 480px) { #meter i { width: 30px; height: 30px; font-size: 19px; } #fact { font-size: 17px; padding: 10px 14px; } #fact i { font-size: 38px; } }
   @media (max-height: 480px) { #fact { font-size: 16px; padding: 7px 16px; } #fact i { font-size: 34px; } #squeak { width: 92px; height: 92px; font-size: 17px; } #squeak span { font-size: 26px; } #hint { font-size: 17px; } }

@@ -54,7 +54,7 @@ export class Bat {
     this.group.scale.setScalar(this.scale);
     const mat = gardenMat({}, { self: 0.2, glow: 0.3 });
     const thin = gardenMat({ side: THREE.DoubleSide }, { trans: 0.9, self: 0.22, glow: 0.28 });
-    const fur = col(sp.fur), back = col(sp.back), belly = col(sp.belly), skin = col(sp.skin), dark = col('#2a1f30'), white = col('#ffffff'), pink = col('#ff8fb8');
+    const fur = col(sp.fur), back = col(sp.back), belly = col(sp.belly), skin = col(sp.skin), dark = col('#2a1f30'), white = col('#ffffff'), pale = belly.clone().lerp(white, 0.45), pink = col('#ff8fb8');
     const furry = (v) => {
       const fuzz = 0.06 * Math.sin(v.x * 21 + v.z * 9) * Math.sin(v.z * 17 + v.y * 13);
       return v.y < -0.15 ? _c.copy(fur).lerp(belly, clamp(-v.y * 1.5 + fuzz, 0, 1)) : _c.copy(fur).lerp(back, clamp(v.y + fuzz * 3, 0, 1));
@@ -67,7 +67,13 @@ export class Bat {
       { geo: BALL, matrix: M(0, 0.03, 0.14, 0, 0, 0, 0.15, 0.13, 0.13), color: furry },
     ]), mat));
     // the tummy gets rounder with every bite
-    this.tummy = new THREE.Mesh(mergeColored([{ geo: BALL, matrix: M(0, 0, 0, 0, 0, 0, 1), color: (v) => _c.copy(belly).lerp(fur, clamp(v.y * 1.6 + 0.35, 0, 1)) }]), mat);
+    this.tummy = new THREE.Mesh(mergeColored([
+      { geo: new THREE.SphereGeometry(1, 40, 28), matrix: M(0, 0, 0, 0, 0, 0, 1), color: (v) => { // a pale fluffy patch with a ragged edge
+        const r = Math.hypot(v.x, v.z), edge = 0.7 + 0.05 * Math.sin(Math.atan2(v.z, v.x) * 11);
+        return _c.copy(pale).lerp(fur, v.y > 0 ? 1 : clamp((r - edge) * 9, 0, 1));
+      } },
+      { geo: BALL, matrix: M(0, -0.985, -0.12, 0, 0, 0, 0.075, 0.03, 0.055), color: pink }, // belly button
+    ]), mat);
     this.tummy.position.set(0, -0.05, -0.02);
     this.body.add(this.tummy);
     // legs, feet and the skin between them
@@ -137,7 +143,7 @@ export class Bat {
       b.position.x = 0.36;
       b.add(new THREE.Mesh(outGeo, thin));
       a.add(b); side.add(a); this.inner.add(side);
-      this.wings.push([a, b]);
+      this.wings.push([a, b, side, s]);
     }
     this.group.traverse((o) => { if (o.isMesh) o.castShadow = true; });
 
@@ -164,12 +170,15 @@ export class Bat {
     this.head.rotation.z = Math.sin(t * 1.3 + this.ph) * 0.08 * (1 - this.sleepy);
     const beat = t * (this.flapT < 0.6 ? 26 : 13) + this.ph;
     const up = Math.sin(beat), lag = Math.sin(beat - 0.9);
-    const dance = this.party * Math.sin(t * 8 + this.ph);
-    for (const [a, b] of this.wings) {
-      a.rotation.z = (up * 0.62 + 0.12) * (1 - f) + f * (-1.25 + dance * 0.8 + 0.03 * Math.sin(t * 1.6 + this.ph));
-      b.rotation.z = (lag * 0.5 - 0.1) * (1 - f) + f * (-1.75 + dance * 0.9);
+    const p = this.party, clap = 0.5 + 0.5 * Math.sin(t * 8 + this.ph), mix = (x, y, k) => x + (y - x) * k;
+    // folded wings go round the tummy, however round it is; at the party they open wide and clap in front of it
+    const foldA = mix(-1 + this.full * 0.25 + 0.03 * Math.sin(t * 1.6 + this.ph), mix(-0.2, -0.7, clap), p), foldB = mix(-1.85, mix(-0.4, -1.68, clap), p);
+    for (const [a, b, side, s] of this.wings) {
+      side.position.set(s * (0.1 + f * 0.07), 0.05 + f * 0.03, 0.04);
+      a.rotation.z = (up * 0.62 + 0.12) * (1 - f) + f * foldA;
+      b.rotation.z = (lag * 0.5 - 0.1) * (1 - f) + f * foldB;
     }
-    const g = 0.155 + this.full * 0.125;
+    const g = 0.155 + this.full * 0.07;
     this.tummy.scale.set(g * 1.04, g, g * 1.12);
     this.tummy.position.y = -0.03 - this.full * 0.07;
     const breathe = 1 + 0.02 * Math.sin(t * 1.8 + this.ph);

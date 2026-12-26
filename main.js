@@ -44,7 +44,7 @@ const S = {
   phaseT: 0,
   rig: new THREE.Vector3(), dir: new THREE.Vector3(0, 0, -1), lady: new THREE.Vector3(), from: new THREE.Vector3(), rigFrom: new THREE.Vector3(),
   yaw: 0, pitch: 0, yawRate: 0, bank: 0, roll: 0,
-  bugs: 0, squeaks: 0, sinceSqueak: 0, slow: 0, tickIn: 0, hungry: 0, poos: 0, pooIn: 0, answered: true,
+  bugs: 0, squeaks: 0, sinceSqueak: 0, slow: 0, tickIn: 0, hungry: 0, poos: 0, pooIn: 0, answered: true, asked: 0,
   headOffset: new THREE.Quaternion(), headOffsetSet: false, cardboardStart: 0, marks: new Set(), nights: 0,
 };
 const later = [];
@@ -95,13 +95,20 @@ function watchPace(raw) {
 // ---------- words on the screen ----------
 const both = (l, cls = '') => (voice.lang === 'da' ? `<b>${l.da}</b>` : voice.lang === 'en' ? `<b>${l.en}</b>` : `<b>${l.da}</b><small class="${cls}">${l.en}</small>`);
 function hint(l) { const h = $('hint'); h.hidden = !l; if (l) h.innerHTML = both(l); }
-let factFor = 0;
-function showFact(f, isNew) {
-  $('fact').innerHTML = `<i>${f.icon}</i><p>${both(f)}</p>${isNew ? '<em>\u{1F4D6}+1</em>' : ''}`;
-  $('fact').hidden = false; factFor = voice.lang === 'both' ? 11 : 7.5;
+let factFor = 0, fact = null, factPart = '';
+// At the roost there is room for both languages. In the air it is a slim strip, one language at a time, so the way ahead stays clear.
+function drawFact() {
+  const slim = S.phase !== 'roost' && S.phase !== 'morning';
+  const l = voice.lang === 'both' ? (factFor > FACT_SEC / 2 ? 'da' : 'en') : voice.lang, part = slim ? l : 'full';
+  if (part === factPart) return;
+  factPart = part;
+  $('fact').classList.toggle('slim', slim);
+  $('fact').innerHTML = `<i>${fact.icon}</i><p>${slim ? `<b>${fact[l]}</b>` : both(fact)}</p>${fact.isNew && !slim ? '<em>\u{1F4D6}+1</em>' : ''}`;
 }
+const FACT_SEC = 8;
+function showFact(f, isNew) { fact = { ...f, isNew }; factPart = ''; factFor = FACT_SEC; drawFact(); $('fact').hidden = false; }
 function updateHud() { document.querySelectorAll('#meter i').forEach((el, i) => el.classList.toggle('on', i < S.bugs)); }
-const wordAlong = (w, size = 0.95) => { words.show(w, _a.copy(S.lady).add(_b.set(0, 0.3, 0)), size, S.lady); voice.say(w); };
+const wordAlong = (w, size = 0.95) => { words.show(w, _a.copy(S.lady).add(_b.set(0, 0.3, 0)), innerWidth < innerHeight && S.mode === 'flat' ? size * 0.65 : size, S.lady); voice.say(w); };
 
 // ---------- helpers ----------
 const _v = new THREE.Vector3(), _v2 = new THREE.Vector3(), _a = new THREE.Vector3(), _b = new THREE.Vector3(), _m = new THREE.Vector3();
@@ -208,7 +215,7 @@ function goHome() {
 }
 const blink = $('blink');
 function morning() {
-  S.phase = 'morning'; S.phaseT = 0; S.marks.clear(); S.answered = true; S.nights++;
+  S.phase = 'morning'; S.phaseT = 0; S.marks.clear(); S.answered = true; S.asked = 0; S.nights++;
   hangUp(); bat.food = 1; bat.full = 1;
   S.dir.copy(FWD); S.yaw = S.pitch = S.yawRate = S.bank = 0; S.headOffsetSet = false;
   roostRig(S.rig); hint(null);
@@ -230,9 +237,15 @@ function morningStep() {
 }
 
 // ---------- the morning question ----------
-let quizNo = Math.floor(Math.random() * QUIZ.length);
+const PER_MORNING = 3;
+let deck = store.read('bn-deck', []).filter((i) => QUIZ[i]); // every question once before any comes back
+function nextQuestion() {
+  if (!deck.length) { deck = QUIZ.map((_, i) => i); for (let i = deck.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [deck[i], deck[j]] = [deck[j], deck[i]]; } }
+  const q = QUIZ[deck.pop()]; store.write('bn-deck', deck); return q;
+}
 function ask() {
-  const q = QUIZ[quizNo++ % QUIZ.length], box = $('quiz'), swap = Math.random() < 0.5;
+  S.asked++;
+  const q = nextQuestion(), box = $('quiz'), swap = Math.random() < 0.5;
   S.answered = false; box.hidden = false; $('fact').hidden = true; $('squeak').hidden = true;
   const btn = (o, ok) => `<button data-ok="${ok}"><i>${o.icon}</i>${both(o)}</button>`;
   box.innerHTML = `<h2>${both(q)}</h2><div>${swap ? btn(q.no, 0) + btn(q.yes, 1) : btn(q.yes, 1) + btn(q.no, 0)}</div><p></p>`;
@@ -244,7 +257,7 @@ function ask() {
       sfx.magic(); bat.wiggle(); hearts.burst(HANG, 20, 1.6);
       box.querySelector('p').innerHTML = both({ da: 'Ja! Flot, flagermus!', en: 'Yes! Clever bat!' });
       voice.say({ da: 'Ja! Flot, flagermus!', en: 'Yes! Clever bat!' });
-      after(2.4, () => { if (S.phase === 'morning' && S.mode === 'flat') { box.hidden = true; S.answered = true; } });
+      after(2.4, () => { if (S.phase !== 'morning' || S.mode !== 'flat') return; if (S.asked < PER_MORNING) ask(); else { box.hidden = true; S.answered = true; } });
     } else { // the silly one gets a joke, and another go
       b.classList.add('no'); b.disabled = true; sfx.toot(); bat.wiggle();
       box.querySelector('p').innerHTML = both(q.oops); voice.say(q.oops, true);
@@ -515,7 +528,7 @@ function frame(dt) {
   echoes.update(dt, S.lady);
   weather.update(dt, t, camera.position, pixels, sky.now, S.lady, playing && S.phase === 'fly', (p, n) => sfx.bell(1046.5 * Math.pow(2, [0, 2, 4, 7, 9][n % 5] / 12), 0, 1.2, 0.05));
   if (playing) teacher.update(dt, S.phase !== 'drop' && $('quiz').hidden);
-  if (factFor > 0 && (factFor -= dt) <= 0) $('fact').hidden = true;
+  if (factFor > 0) { if ((factFor -= dt) <= 0) $('fact').hidden = true; else drawFact(); }
   sparkles.update(dt); confetti.update(dt, t); words.update(dt); hearts.update(dt, t, pixels);
   if (S.mode === 'cardboard' && performance.now() - S.cardboardStart > BREAK_MINUTES * 60000) { toMenu(); $('rest').hidden = false; }
   if (S.mode === 'cardboard') stereo.render(scene, camera); else renderer.render(scene, camera);

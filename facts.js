@@ -26,6 +26,20 @@ export const QUIZ = [
   { da: 'Hvordan sover flagermus?', en: 'How do bats sleep?', yes: { icon: '\u{1F643}', da: 'på hovedet', en: 'upside down' }, no: { icon: '\u{1F6C1}', da: 'i badekar', en: 'in the bath' }, oops: { da: 'I badekar? Så bliver de jo rynkede!', en: 'In the bath? They would go all wrinkly!' } },
   { da: 'Hvad hjælper blomsterne med at gro?', en: 'What helps the flowers grow?', yes: { icon: '\u{1F4A9}', da: 'flagermusbæ', en: 'bat poo' }, no: { icon: '\u{1F355}', da: 'pizza', en: 'pizza' }, oops: { da: 'Pizza? Så vokser der pepperoni op!', en: 'Pizza? Then pepperoni would come up!' } },
   { da: 'Hvad er en flagermusvinge?', en: 'What is a bat wing?', yes: { icon: '\u{1F590}\u{FE0F}', da: 'en hånd', en: 'a hand' }, no: { icon: '\u{1F95E}', da: 'en pandekage', en: 'a pancake' }, oops: { da: 'En pandekage? Mums, men den flyver dårligt!', en: 'A pancake? Yum, but it flies badly!' } },
+  { da: 'Hvordan kommer en flagermus op at flyve?', en: 'How does a bat take off?', yes: { icon: '🍃', da: 'den giver slip', en: 'it lets go' }, no: { icon: '🚀', da: 'med en raket', en: 'with a rocket' }, oops: { da: 'En raket? Så vågner alle naboerne!', en: 'A rocket? That wakes all the neighbours!' } },
+  { da: 'Hvad drikker en flagermusunge?', en: 'What does a baby bat drink?', yes: { icon: '🍼', da: 'mælk hos mor', en: 'milk from mum' }, no: { icon: '🥤', da: 'sodavand', en: 'fizzy pop' }, oops: { da: 'Sodavand? Så bøvser den hele natten!', en: 'Fizzy pop? It would burp all night!' } },
+  { da: 'Hvor meget vejer en dværgflagermus?', en: 'How heavy is a pipistrelle?', yes: { icon: '📄', da: 'som et stykke papir', en: 'like a sheet of paper' }, no: { icon: '🐘', da: 'som en elefant', en: 'like an elephant' }, oops: { da: 'En elefant? KNÆK! Der røg grenen!', en: 'An elephant? CRACK! There goes the branch!' } },
+  { da: 'Hvad fanger vandflagermusen insekter med?', en: "What does Daubenton's bat catch insects with?", yes: { icon: '🦶', da: 'store fødder', en: 'big feet' }, no: { icon: '🎣', da: 'en fiskestang', en: 'a fishing rod' }, oops: { da: 'En fiskestang? Så skal den jo også have gummistøvler!', en: 'A fishing rod? Then it needs wellies too!' } },
+  { da: 'Hvad bruger den langørede flagermus sine ører til?', en: 'What does the long-eared bat use its ears for?', yes: { icon: '🦋', da: 'at høre insekter', en: 'hearing insects' }, no: { icon: '🧣', da: 'som halstørklæde', en: 'as a scarf' }, oops: { da: 'Et halstørklæde? Hvad siger du? Jeg kan ikke høre dig!', en: "A scarf? What did you say? I can't hear you!" } },
+  { da: 'Kan flagermus se?', en: 'Can bats see?', yes: { icon: '👀', da: 'ja, det kan de', en: 'yes, they can' }, no: { icon: '👓', da: 'kun med briller', en: 'only with glasses' }, oops: { da: 'Briller? De falder jo af, når man hænger på hovedet!', en: 'Glasses? They fall off when you hang upside down!' } },
+  { da: 'Hvad gør en natsværmer, når den hører en flagermus?', en: 'What does a moth do when it hears a bat?', yes: { icon: '💨', da: 'skynder sig væk', en: 'dodges away' }, no: { icon: '🎺', da: 'spiller trompet', en: 'plays the trumpet' }, oops: { da: 'Trut! Så er den da nem at finde!', en: 'Toot! Now it is easy to find!' } },
+  { da: 'Ekkoet kommer hurtigt tilbage. Hvor er tingen?', en: 'The echo comes back quickly. Where is the thing?', yes: { icon: '🤏', da: 'tæt på', en: 'close by' }, no: { icon: '🌕', da: 'på månen', en: 'on the moon' }, oops: { da: 'På månen? Så skal ekkoet have madpakke med!', en: 'On the moon? That echo needs a packed lunch!' } },
+  { da: 'Hvad er en flagermus?', en: 'What is a bat?', yes: { icon: '🦇', da: 'et pattedyr', en: 'a mammal' }, no: { icon: '🌂', da: 'en sur paraply', en: 'a grumpy umbrella' }, oops: { da: 'En paraply? Pas på, den bider!', en: 'An umbrella? Careful, it bites!' } },
+  { da: 'Hvor mange insekter kan en dværgflagermus spise på en nat?', en: 'How many insects can a pipistrelle eat in a night?', yes: { icon: '🦟', da: 'over 1000', en: 'over 1000' }, no: { icon: '🥕', da: 'ingen, kun en gulerod', en: 'none, just a carrot' }, oops: { da: 'Kun en gulerod? Så rumler maven hele natten!', en: 'Just a carrot? Its tummy would rumble all night!' } },
+  { da: 'Hvordan er rigtige flagermusråb?', en: 'What are real bat calls like?', yes: { icon: '👂', da: 'for lyse til os', en: 'too high for us' }, no: { icon: '🐄', da: 'ligesom en ko', en: 'like a cow' }, oops: { da: 'Muuuh! Nu vågnede koen!', en: 'Moooo! Now the cow is awake!' } },
+  { da: 'Hvorfor falder en sovende flagermus ikke ned?', en: "Why doesn't a sleeping bat fall down?", yes: { icon: '🔒', da: 'tæerne låser sig fast', en: 'its toes lock on' }, no: { icon: '🍯', da: 'den bruger honning', en: 'it uses honey' }, oops: { da: 'Honning? Så sidder den fast til jul!', en: 'Honey? It would be stuck until Christmas!' } },
+  { da: 'Hvad gør flagermusen lige før den spiser?', en: 'What does a bat do just before it eats?', yes: { icon: '⚡', da: 'råber superhurtigt', en: 'calls super fast' }, no: { icon: '🎂', da: 'synger fødselsdagssang', en: 'sings happy birthday' }, oops: { da: 'Tillykke! Men nu er myggen fløjet!', en: 'Happy birthday! But the mosquito has gone!' } },
+  { da: 'Hvornår sover flagermus?', en: 'When do bats sleep?', yes: { icon: '☀️', da: 'om dagen', en: 'in the daytime' }, no: { icon: '🎢', da: 'i en rutsjebane', en: 'on a roller coaster' }, oops: { da: 'I en rutsjebane? Wiiiii! Zzzzz! Wiiiii!', en: 'On a roller coaster? Wheee! Zzzzz! Wheee!' } },
 ];
 
 const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
@@ -66,7 +80,8 @@ export class Teacher {
     }
     if (this.rest > 0 || !calm || !this.queue.length) return;
     const id = this.queue.shift(), f = FACTS.find((x) => x.id === id);
-    this.seen.add(id); this.rest = voice.lang === 'both' ? 12 : 8; this.quiet = 0;
+    this.seen.add(id); this.rest = 17; // plenty of quiet flying between them
+    this.quiet = 0;
     const isNew = !this.book.has(id);
     this.book.add(id); write('bn-book', [...this.book]);
     this.show(f, isNew);
