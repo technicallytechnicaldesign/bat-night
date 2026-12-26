@@ -1,6 +1,7 @@
 // What the game teaches. Each fact turns up when it has just happened, and then goes in the bat book.
 export const FACTS = [
   { id: 'hang', icon: '\u{1F643}', da: 'Flagermus sover med hovedet nedad. Tæerne låser sig fast helt af sig selv!', en: 'Bats sleep upside down. Their toes lock on all by themselves!' },
+  { id: 'flip', sec: 11, icon: '\u{1F6CF}\u{FE0F}', da: 'Sådan ser flagermus verden! For dem er det helt normalt at hænge på hovedet, ligesom du ligger ned, når du sover.', en: 'This is how bats see the world! For them, hanging upside down is normal, just like lying down to sleep is for you.' },
   { id: 'drop', icon: '\u{1F343}', da: 'Når de vil flyve, giver de bare slip.', en: 'When they want to fly, they just let go.' },
   { id: 'echo', icon: '\u{1F50A}', da: 'Flagermus råber og lytter. Ekkoet fortæller, hvad der gemmer sig i mørket.', en: 'Bats shout and listen. The echo tells them what is hiding in the dark.' },
   { id: 'near', icon: '\u{1F4CF}', da: 'Kommer ekkoet hurtigt tilbage, er tingen tæt på.', en: 'If the echo comes back quickly, the thing is close.' },
@@ -40,6 +41,7 @@ export const QUIZ = [
   { da: 'Hvorfor falder en sovende flagermus ikke ned?', en: "Why doesn't a sleeping bat fall down?", yes: { icon: '🔒', da: 'tæerne låser sig fast', en: 'its toes lock on' }, no: { icon: '🍯', da: 'den bruger honning', en: 'it uses honey' }, oops: { da: 'Honning? Så sidder den fast til jul!', en: 'Honey? It would be stuck until Christmas!' } },
   { da: 'Hvad gør flagermusen lige før den spiser?', en: 'What does a bat do just before it eats?', yes: { icon: '⚡', da: 'råber superhurtigt', en: 'calls super fast' }, no: { icon: '🎂', da: 'synger fødselsdagssang', en: 'sings happy birthday' }, oops: { da: 'Tillykke! Men nu er myggen fløjet!', en: 'Happy birthday! But the mosquito has gone!' } },
   { da: 'Hvornår sover flagermus?', en: 'When do bats sleep?', yes: { icon: '☀️', da: 'om dagen', en: 'in the daytime' }, no: { icon: '🎢', da: 'i en rutsjebane', en: 'on a roller coaster' }, oops: { da: 'I en rutsjebane? Wiiiii! Zzzzz! Wiiiii!', en: 'On a roller coaster? Wheee! Zzzzz! Wheee!' } },
+  { da: 'Hvordan er det for en flagermus at hænge på hovedet?', en: 'What is hanging upside down like for a bat?', yes: { icon: '😌', da: 'helt normalt', en: 'quite normal' }, no: { icon: '🎪', da: 'kun noget til cirkus', en: 'only for the circus' }, oops: { da: 'Cirkus? Så skal alle flagermus have røde næser!', en: 'The circus? Then every bat needs a red nose!' } },
 ];
 
 const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
@@ -71,6 +73,7 @@ export const voice = {
 export class Teacher {
   constructor(show) { this.show = show; this.seen = new Set(); this.queue = []; this.rest = 0; this.quiet = 0; this.book = new Set(read('bn-book', [])); }
   tell(id) { if (!this.seen.has(id) && !this.queue.includes(id)) { if (this.queue.length > 2) this.queue.shift(); this.queue.push(id); } }
+  now(id) { this.queue = [id]; this.rest = 0; } // when the picture and the words belong together
   update(dt, calm) {
     this.rest -= dt; this.quiet += dt;
     if (this.quiet > 34 && !this.queue.length) { // nothing lately? then something from the shelf

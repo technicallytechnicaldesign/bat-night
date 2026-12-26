@@ -106,7 +106,7 @@ function drawFact() {
   $('fact').innerHTML = `<i>${fact.icon}</i><p>${slim ? `<b>${fact[l]}</b>` : both(fact)}</p>${fact.isNew && !slim ? '<em>\u{1F4D6}+1</em>' : ''}`;
 }
 const FACT_SEC = 8;
-function showFact(f, isNew) { fact = { ...f, isNew }; factPart = ''; factFor = FACT_SEC; drawFact(); $('fact').hidden = false; }
+function showFact(f, isNew) { fact = { ...f, isNew }; factPart = ''; factFor = f.sec || FACT_SEC; drawFact(); $('fact').hidden = false; }
 function updateHud() { document.querySelectorAll('#meter i').forEach((el, i) => el.classList.toggle('on', i < S.bugs)); }
 const wordAlong = (w, size = 0.95) => { words.show(w, _a.copy(S.lady).add(_b.set(0, 0.3, 0)), innerWidth < innerHeight && S.mode === 'flat' ? size * 0.65 : size, S.lady); voice.say(w); };
 
@@ -221,7 +221,8 @@ function morning() {
   roostRig(S.rig); hint(null);
   sfx.party(); confetti.start(_v.copy(HANG).add(_v2.set(0, -3, -1)));
 }
-// disco, a question, then bed while the day flies past
+// disco, some questions, then bed while the day flies past
+const FLIP = 12;
 function morningStep() {
   const at = (sec, fn) => { if (S.phaseT >= sec && !S.marks.has(sec)) { S.marks.add(sec); fn(); } };
   const disco = S.phaseT < 7;
@@ -232,8 +233,10 @@ function morningStep() {
   at(8, () => { sfx.cock(); sky.set('day', 0.5); });
   at(9.2, () => { sfx.lullaby(); wordAlong({ da: 'godnat, sol!', en: 'good night, sun!', swatch: '#ffd23f', icon: '\u{1F634}' }, 1.2); });
   if (S.phaseT > 9) for (const b of [bat, ...family]) { b.sleepy = Math.min(1, b.sleepy + 0.01); b.food = Math.max(0, b.food - 0.004); }
-  at(14.5, () => sky.set('dusk', 0.6));
-  at(19, () => toRoost());
+  if (S.mode === 'flat') at(FLIP, () => teacher.now('flip'));
+  const end = S.mode === 'flat' ? FLIP + 15 : 19;
+  at(end - 4.5, () => sky.set('dusk', 0.6));
+  at(end, () => toRoost());
 }
 
 // ---------- the morning question ----------
@@ -327,10 +330,8 @@ function cardboardLook(dt) {
 function step(dt, t) {
   S.phaseT += dt;
   const ph = S.phase, flat = S.mode !== 'cardboard', hanging = ph === 'roost' || ph === 'morning';
-  // hanging from the branch, the whole world is upside down (but never inside the Cardboard glasses)
-  const wantRoll = S.mode === 'flat' && hanging && S.phaseT > 0.5 && !(ph === 'morning' && !S.answered) ? Math.PI : 0;
-  if (ph === 'drop') S.roll = S.mode === 'flat' ? Math.PI * (1 - easeInOut(clamp(S.phaseT / 1.25, 0, 1))) : 0;
-  else S.roll += (wantRoll - S.roll) * Math.min(1, dt * 2.6);
+  // At bedtime the picture turns slowly over and back again, to show how a bat sees it (never inside the Cardboard glasses)
+  S.roll = S.mode === 'flat' && ph === 'morning' ? Math.PI * (easeInOut(clamp((S.phaseT - FLIP) / 3.5, 0, 1)) - easeInOut(clamp((S.phaseT - FLIP - 11) / 3.5, 0, 1))) : 0;
   if (flat) flatSteer(dt); else cardboardLook(dt);
 
   if (hanging) {
