@@ -501,7 +501,7 @@ function makeWater(sky) {
     transparent: true, fog: true,
     uniforms: {
       ...THREE.UniformsUtils.clone(THREE.UniformsLib.fog),
-      uTime: U.uTime, uIce: U.uSnow, uGlow: U.uGlow, uPings: U.uPings, uReach: U.uReach, top: sky.top, mid: sky.mid, horizon: sky.horizon,
+      uTime: U.uTime, uIce: U.uSnow, uGlow: U.uGlow, uPings: U.uPings, uReach: U.uReach, uFade: U.uFade, uDark: U.uDark, top: sky.top, mid: sky.mid, horizon: sky.horizon,
       uSun: { value: new THREE.Vector3(0, 1, 0) }, uSunCol: { value: new THREE.Color() }, uRain: { value: 0 },
       uRings: { value: rings }, uCentre: { value: new THREE.Vector2(POND.x, POND.z) },
     },
@@ -541,6 +541,7 @@ function makeWater(sky) {
         c += uSunCol * pow(saturate(dot(R, uSun)), 260.0) * 1.2;
         vec3 ice = mix(vec3(0.74, 0.87, 0.98), vec3(0.93, 0.97, 1.0), 0.5 + 0.5 * sin(p.x * 1.7 + sin(p.y * 2.9) * 1.4)) * light;
         c = mix(c, mix(ice, skyAt(max(0.02, R.y)), f * 0.4), uIce);
+        c *= 1.0 - uDark;
         vec2 ec = echoLight(vP, uTime) * uGlow;
         c += vec3(0.12, 0.3, 0.42) * ec.x + vec3(0.25, 0.75, 1.0) * ec.y * 0.45;
         gl_FragColor = vec4(c, 0.96);

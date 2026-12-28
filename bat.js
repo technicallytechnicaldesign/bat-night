@@ -52,8 +52,8 @@ export class Bat {
     this.group.add(this.inner);
     this.scale = sp.size * (baby ? 0.62 : 1);
     this.group.scale.setScalar(this.scale);
-    const mat = gardenMat({}, { self: 0.2, glow: 0.3 });
-    const thin = gardenMat({ side: THREE.DoubleSide }, { trans: 0.9, self: 0.22, glow: 0.28 });
+    const mat = gardenMat({}, { self: 0.2, glow: 0.3, hides: 0.1 });
+    const thin = gardenMat({ side: THREE.DoubleSide }, { trans: 0.9, self: 0.22, glow: 0.28, hides: 0.1 });
     const fur = col(sp.fur), back = col(sp.back), belly = col(sp.belly), skin = col(sp.skin), dark = col('#2a1f30'), white = col('#ffffff'), pale = belly.clone().lerp(white, 0.45), pink = col('#ff8fb8');
     const furry = (v) => {
       const fuzz = 0.06 * Math.sin(v.x * 21 + v.z * 9) * Math.sin(v.z * 17 + v.y * 13);

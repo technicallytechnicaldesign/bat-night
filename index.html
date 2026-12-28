@@ -25,6 +25,10 @@
   #bats button.on { border-color: var(--pink); background: #ffe6f2; transform: scale(1.04); }
   #bats img { width: 100%; max-width: 130px; aspect-ratio: 1; display: block; margin: 0 auto -8px; pointer-events: none; }
   #bats b { font-size: 21px; } #bats span { font-size: 13px; line-height: 1.25; display: block; color: var(--soft); font-weight: 600; }
+  #nights { display: flex; gap: 6px; justify-content: center; margin: 0 auto 14px; max-width: 460px; }
+  #nights button { flex: 1; min-height: 48px; border-radius: 20px; padding: 6px 4px; border: 4px solid transparent; font-size: 16px; line-height: 1.15; background: #ece6fb; }
+  #nights button + button { background: #5b52a0; color: #fff; } #nights button + button + button { background: #17143a; } #nights button + button small { color: #d9d2ff; }
+  #nights button.on { border-color: var(--pink); } #nights i { font-style: normal; font-size: 22px; line-height: 1; display: block; }
   .big { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
   .big button { font-weight: 800; font-size: 24px; border-radius: 999px; padding: 13px 26px; color: #fff; box-shadow: 0 6px 0 rgba(0,0,0,.14); }
   .big button:active, #squeak:active { transform: translateY(3px); }
@@ -37,6 +41,7 @@
   .tip { font-size: 14px; color: var(--soft); margin: 10px 0 0; line-height: 1.35; font-weight: 600; }
   @media (max-height: 640px) { .tip { display: none; } #bats { margin: 6px 0 8px; } #bats img { max-width: 84px; } .card { padding: 10px 20px 12px; } .row { margin-top: 8px; } h1 { font-size: 28px; } .big button { padding: 8px 22px; font-size: 20px; } }
   @media (max-height: 480px) { h1 { font-size: 24px; } h1 small { display: inline; margin-left: 8px; } #bats span { display: none; } #bats img { max-width: 74px; } #menu .card { max-width: 700px; } #bats button { padding: 0 6px 4px; } }
+  @media (max-height: 640px) { #nights { margin-bottom: 8px; } #nights button { padding: 3px 4px; } #nights i { display: inline; font-size: 17px; } #nights b { display: inline; } }
   @media (max-width: 480px) { .card { padding: 16px 12px; } #bats { gap: 6px; } #bats button { padding: 2px 2px 8px; } #bats span { font-size: 12px; overflow-wrap: anywhere; } }
 
   #animals { position: absolute; z-index: 1; top: max(14px, env(safe-area-inset-top)); left: max(14px, env(safe-area-inset-left)); width: 58px; height: 58px; border-radius: 50%; background: rgba(255,252,246,.92); display: grid; place-items: center; font-size: 28px; text-decoration: none; box-shadow: 0 4px 12px rgba(0,0,0,.18); }
@@ -97,6 +102,7 @@
 <div id="menu"><a id="animals" href="https://technicallytechnicaldesign.github.io/animal-games/" aria-label="Dyrespil · Animal Games">🐾</a><div class="card">
   <h1>BAT NIGHT<small>Flagermusnat</small></h1>
   <div id="bats"></div>
+  <div id="nights"></div>
   <div class="big">
     <button id="play">▶ Flyv!<small>Fly!</small></button>
     <button id="cardboard">👓 Cardboard<small>Brillerne · Headset</small></button>

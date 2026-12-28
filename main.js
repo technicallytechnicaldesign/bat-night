@@ -1,7 +1,7 @@
 // Bat Night: hang upside down, let go, shout into the dark, listen, eat, and be home before the sun is up.
 import * as THREE from './vendor/three.module.js';
 import { World, groundHeight, GRASS_COUNT, POND } from './world.js';
-import { ping, SOUND } from './materials.js';
+import { ping, SOUND, U } from './materials.js';
 import { Bat, SPECIES, portraits } from './bat.js';
 import { Swarm } from './bugs.js';
 import { makeOak, ROOST, Sleepers, AVOID } from './meadow.js';
@@ -39,6 +39,7 @@ const stereo = new StereoRenderer(renderer, { distort: !params.has('nodistort') 
 const teacher = new Teacher(showFact);
 
 const S = {
+  hunt: false,        // hard nights: only what an echo has found can be seen and steered to
   mode: 'menu',       // menu | flat | cardboard
   phase: 'roost',     // roost | drop | fly | home | morning
   phaseT: 0,
@@ -70,6 +71,16 @@ function hangUp() {
   }
   S.lady.copy(HANG);
 }
+
+// ---------- how dark the night is ----------
+// fade: how quickly the echo pictures go. auto: seconds before a small squeak comes by itself. help: seconds before dinner comes to her.
+const NIGHTS = {
+  moon: { icon: '\u{1F315}', da: 'Måneskin', en: 'Moonlight', sky: 'night', fade: 0.03, auto: 6, help: 11 },
+  dark: { icon: '\u{1F318}', da: 'Mørkt', en: 'Dark', sky: 'dark', fade: 0.045, auto: 9, help: 13, hunt: true },
+  pitch: { icon: '\u{1F311}', da: 'Bælgmørkt', en: 'Pitch dark', sky: 'pitch', fade: 0.065, auto: 11, help: 15, hunt: true },
+};
+let night = NIGHTS[store.read('bn-night', 'moon')] ? store.read('bn-night', 'moon') : 'moon';
+function setNight(n) { night = n; store.write('bn-night', n); S.hunt = !!NIGHTS[n].hunt; U.uFade.value = NIGHTS[n].fade; }
 
 // ---------- picture quality: steps down by itself if the device can't keep up ----------
 const LEVELS = [{ dpr: 2, grass: 1, shadows: true }, { dpr: 1.5, grass: 0.6, shadows: true }, { dpr: 1.25, grass: 0.35, shadows: false }];
@@ -145,7 +156,9 @@ function squeak(auto = false) {
     sparkles.burst(s.top, s.word.swatch, 22, 1.6);
   });
   if (!auto) {
-    if (S.squeaks === 1) { teacher.tell('echo'); hint(null); }
+    if (S.phase === 'fly') hint(null);
+    if (S.squeaks === 1) teacher.tell('echo');
+    if (S.hunt && S.squeaks >= 3) teacher.tell('dark');
     if (S.squeaks === 5) teacher.tell('near');
     if (S.squeaks === 9) teacher.tell('high');
   }
@@ -171,8 +184,10 @@ function letGo() {
   S.phase = 'drop'; S.phaseT = 0; S.rigFrom.copy(S.rig); S.from.copy(HANG);
   const first = _v.set(0, groundHeight(0, 8) + 3.4, 8);
   if (kind === 'vand') first.set(1.6, groundHeight(1.6, 7) + 2.8, 7);
+  if (S.hunt) first.x += Math.random() < 0.5 ? 5.5 : -5.5; // off to one side, so a squeak has to find it
   swarm.reset(kind, first.clone());
   sfx.wheee(); bat.say(0.9); teacher.tell('drop');
+  if (S.hunt) sky.set(NIGHTS[night].sky, 1.5); // the branch is easy to see; the light goes as she lets go
   hint(null);
 }
 function eat(b) {
@@ -371,16 +386,16 @@ function step(dt, t) {
 
 function fly(dt, ph) {
   S.sinceSqueak += dt; S.slow = Math.max(0, S.slow - dt);
-  if (S.sinceSqueak > 6 && ph === 'fly') squeak(true); // a little one by itself, so nobody is left in the dark
+  if (S.sinceSqueak > NIGHTS[night].auto && ph === 'fly') squeak(true); // a little one by itself, so nobody is left in the dark
   let speed = SPECIES[kind].speed * (S.slow > 0 ? 0.55 : 1) * (ph === 'home' ? 1.5 + S.phaseT * 0.12 : 1);
   // poo waits for dry land, where something can grow
   if (S.poos && (S.pooIn -= dt) < 0 && Math.hypot(S.lady.x - POND.x, S.lady.z - POND.z) > POND.r + 2) { S.poos--; S.pooIn = 1.6; poo(); }
   // nothing to eat for a while? then dinner comes to her
-  if (ph === 'fly' && (S.hungry += dt) > 11) {
+  if (ph === 'fly' && (S.hungry += dt) > NIGHTS[night].help) {
     const far = swarm.list.filter((b) => b.eaten < 0).sort((a, b) => b.pos.distanceToSquared(S.lady) - a.pos.distanceToSquared(S.lady))[0];
     if (far) {
       const p = _a.copy(S.lady).addScaledVector(S.dir, 7.5);
-      far.flower = null; far.dodge = null; far.dodged = true; far.lit = 1;
+      far.flower = null; far.dodge = null; far.dodged = true; far.lit = S.hunt ? 0 : 1; // in the dark she hears it, and has to squeak to find it
       far.place(p.x, Math.max(groundHeight(p.x, p.z), POND.level) + 2.6, p.z); sfx.rustle();
     }
     S.hungry = 3;
@@ -397,6 +412,7 @@ function fly(dt, ph) {
       const d = _a.length(), ang = Math.abs(wrap(yawTo(_a.x, _a.z) - here)); // left and right only: small children can't aim up and down well
       if (d > 14 || d < 1e-3 || ang > 0.85) { if (d < nearD && d < 1.2) { near = b; nearD = d; } continue; }
       if (d < nearD) { near = b; nearD = d; }
+      if (S.hunt && b.lit <= 0) continue; // not found yet
       const w = (1 - ang / 0.85) * (1 - d / 14) * (0.55 + 0.45 * Math.min(1, b.lit * 2));
       if (w > bestW) { bestW = w; best = b; }
     }
@@ -406,7 +422,7 @@ function fly(dt, ph) {
       if (S.mode === 'flat' && !steer.active && !keys.size) S.yaw += clamp(wrap(yawTo(_a.x, _a.z) - S.yaw), -0.6, 0.6) * dt * 1.6 * Math.min(1, bestW * 2); // the view helps along
     }
     // quicker and quicker calls as dinner gets close
-    if (near && nearD < 5) {
+    if (near && nearD < 5 && (!S.hunt || near.lit > 0 || nearD < 2.2)) {
       const k = 1 - nearD / 5; near.lit = Math.max(near.lit, 0.85);
       if ((S.tickIn -= dt) < 0) { S.tickIn = 0.2 - 0.165 * k; sfx.tick(k); bat.say(0.05); if (Math.random() < 0.35 + k * 0.4) echoes.echo(near.pos, near.b.swatch, 0.16); }
     }
@@ -496,6 +512,13 @@ for (const [k, sp] of Object.entries(SPECIES)) {
   b.addEventListener('click', () => { setKind(k); pick(); sfx.start(); sfx.squeak(); bat.wiggle(); voice.say(sp); });
   $('bats').append(b);
 }
+for (const [k, n] of Object.entries(NIGHTS)) {
+  const b = document.createElement('button');
+  b.dataset.k = k; b.innerHTML = `<i>${n.icon}</i><b>${n.da}</b><small>${n.en}</small>`;
+  b.addEventListener('click', () => { setNight(k); pickNight(); voice.say(n); });
+  $('nights').append(b);
+}
+const pickNight = () => document.querySelectorAll('#nights button').forEach((b) => { b.classList.toggle('on', b.dataset.k === night); b.setAttribute('aria-pressed', b.dataset.k === night); });
 const pick = () => document.querySelectorAll('#bats button').forEach((b) => b.classList.toggle('on', b.dataset.k === kind));
 function setLang(l) { voice.lang = l; store.write('bn-lang', l); document.querySelectorAll('#lang button').forEach((b) => b.classList.toggle('on', b.dataset.l === l)); drawBook(); }
 document.querySelectorAll('#lang button').forEach((b) => b.addEventListener('click', () => setLang(b.dataset.l)));
@@ -534,12 +557,12 @@ function frame(dt) {
   if (S.mode === 'cardboard' && performance.now() - S.cardboardStart > BREAK_MINUTES * 60000) { toMenu(); $('rest').hidden = false; }
   if (S.mode === 'cardboard') stereo.render(scene, camera); else renderer.render(scene, camera);
 }
-setKind(kind); pick(); resize(); roostRig(S.rig); setLang(voice.lang);
+setNight(night); pickNight(); setKind(kind); pick(); resize(); roostRig(S.rig); setLang(voice.lang);
 renderer.setAnimationLoop(() => { const raw = clock.getDelta(); watchPace(raw); frame(Math.min(raw, 0.05)); });
 
 // Handles for testing from the console.
 window.LG = {
-  S, world, camera, swarm, sleepers, teacher, renderer, sky, setQuality, setKind, squeak, press, later, scene,
+  S, world, camera, swarm, sleepers, teacher, renderer, sky, setQuality, setKind, setNight, squeak, press, later, scene,
   get bat() { return bat; }, get level() { return level; },
   advance(seconds, fps = 30) { for (let i = 0, n = Math.round(seconds * fps); i < n; i++) frame(1 / fps); return { phase: S.phase, bugs: S.bugs }; },
   start: startFlat, cardboard: startCardboard, menu: toMenu, goHome,

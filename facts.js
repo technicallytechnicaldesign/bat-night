@@ -5,6 +5,7 @@ export const FACTS = [
   { id: 'drop', icon: '\u{1F343}', da: 'Når de vil flyve, giver de bare slip.', en: 'When they want to fly, they just let go.' },
   { id: 'echo', icon: '\u{1F50A}', da: 'Flagermus råber og lytter. Ekkoet fortæller, hvad der gemmer sig i mørket.', en: 'Bats shout and listen. The echo tells them what is hiding in the dark.' },
   { id: 'near', icon: '\u{1F4CF}', da: 'Kommer ekkoet hurtigt tilbage, er tingen tæt på.', en: 'If the echo comes back quickly, the thing is close.' },
+  { id: 'dark', icon: '\u{1F311}', da: 'Selv når det er bælgmørkt, kan en flagermus finde et bittelille insekt med ekko.', en: 'Even when it is pitch dark, a bat can find a tiny insect by echo.' },
   { id: 'high', icon: '\u{1F442}', da: 'Rigtige flagermusråb er så lyse, at vi næsten aldrig kan høre dem.', en: 'Real bat calls are so high that we can hardly ever hear them.' },
   { id: 'buzz', icon: '\u{26A1}', da: 'Lige før den spiser, råber den mere end 100 gange i sekundet. Brrrrt!', en: 'Just before it eats, it calls more than 100 times a second. Brrrrt!' },
   { id: 'eat', icon: '\u{1F99F}', da: 'En lille dværgflagermus kan spise over 1000 små insekter på én nat.', en: 'A little pipistrelle can eat over 1000 small insects in one night.' },

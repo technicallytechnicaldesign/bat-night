@@ -230,8 +230,8 @@ export class Weather {
     this.snow.update(cam, scale, a.snowing);
     this.petals.update(cam, scale, a.petals);
     this.stars.update(cam, scale, a.stars);
-    this.moon.visible = a.stars > 0.01;
-    this.moon.material.opacity = clamp(a.stars, 0, 1);
+    this.moon.visible = a.moon > 0.01;
+    this.moon.material.opacity = clamp(a.moon, 0, 1);
     this.moon.position.set(cam.x - 95, cam.y + 76, cam.z - 260);
     this.fireflies.update(dt, t, scale, a.fireflies, lady, playing, onJoin);
   }

@@ -7,13 +7,15 @@ export const U = {
   uSnow: { value: 0 },    // 0 bare, 1 snow lying on everything that faces up
   uGlow: { value: 0 },    // 0 day, 1 night: flowers light up a little by themselves
   uBlossom: { value: 0 }, // 0 green trees, 1 every tree in pink blossom
+  uDark: { value: 0 },    // 0 as the sky says, 1 nothing shows until an echo finds it
+  uFade: { value: 0.03 }, // how quickly an echo picture fades
 };
 
 // ---------- seeing with sound ----------
 // Each squeak is a ball of sound that grows at SOUND units a second. Whatever it touches lights up, then fades.
 // (Real sound is far quicker; slowed down, you can watch it travel and hear near echoes come back first.)
 export const SOUND = 16;
-const PINGS = 4;
+const PINGS = 6;
 U.uPings = { value: Array.from({ length: PINGS }, () => new THREE.Vector4(0, 0, 0, -99)) }; // where and when
 U.uReach = { value: new Array(PINGS).fill(1) };
 let nextPing = 0;
@@ -23,27 +25,29 @@ export function ping(at, reach) {
   nextPing = (nextPing + 1) % PINGS;
 }
 export const ECHO_GLSL = `
-  uniform vec4 uPings[${PINGS}]; uniform float uReach[${PINGS}];
+  uniform vec4 uPings[${PINGS}]; uniform float uReach[${PINGS}]; uniform float uFade, uDark;
   vec2 echoLight(vec3 p, float now){          // x: lit behind the front, y: the bright front itself
     vec2 r = vec2(0.0);
     for (int i = 0; i < ${PINGS}; i++) {
       float age = now - uPings[i].w; if (age < 0.0 || age > 8.0) continue;
       float d = distance(p, uPings[i].xyz), behind = age * ${SOUND.toFixed(1)} - d;
       float fade = 1.0 - smoothstep(uReach[i] * 0.5, uReach[i], d);
-      if (behind > 0.0) r.x = max(r.x, fade * exp(-behind * 0.03) * smoothstep(0.0, 1.5, behind));
+      if (behind > 0.0) r.x = max(r.x, fade * exp(-behind * uFade) * smoothstep(0.0, 1.5, behind));
       r.y = max(r.y, fade * exp(-behind * behind * 1.6));
     }
     return r;
   }`;
 
 // trans: how much sun shines through (petals, leaves); self: light it always has, so undersides stay
-// colourful; glow: extra light at night; sway: wind; snow: how much snow it catches; leafy: tree crowns.
-export function gardenMat(params = {}, { trans = 0, self = 0, glow = 0, sway = 0, snow = 0, leafy = false } = {}) {
+// colourful; glow: extra light at night; sway: wind; snow: how much snow it catches; leafy: tree crowns;
+// hides: how much of it a dark night takes away (change it later through material.userData.hides).
+export function gardenMat(params = {}, { trans = 0, self = 0, glow = 0, sway = 0, snow = 0, leafy = false, hides = 1 } = {}) {
   const m = new THREE.MeshLambertMaterial({ vertexColors: true, ...params });
   const own = {
     uTrans: { value: trans }, uSelf: { value: self }, uGlowK: { value: glow },
-    uSway: { value: sway }, uSnowK: { value: snow },
+    uSway: { value: sway }, uSnowK: { value: snow }, uHides: { value: hides },
   };
+  m.userData.hides = own.uHides;
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, U, own);
     s.vertexShader = s.vertexShader
@@ -63,7 +67,7 @@ export function gardenMat(params = {}, { trans = 0, self = 0, glow = 0, sway = 0
         vGW = (modelMatrix * gw).xyz;`);
     s.fragmentShader = s.fragmentShader
       .replace('#include <common>', `#include <common>
-        uniform float uTime, uTrans, uSelf, uGlowK, uSnowK, uSnow, uGlow, uBlossom; varying vec3 vGW;
+        uniform float uTime, uTrans, uSelf, uGlowK, uSnowK, uSnow, uGlow, uBlossom, uHides; varying vec3 vGW;
 ${ECHO_GLSL}`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
         ${leafy ? `
@@ -78,8 +82,9 @@ ${ECHO_GLSL}`)
           outgoingLight += diffuseColor.rgb * directionalLights[0].color * (through * uTrans * RECIPROCAL_PI);
         #endif
         outgoingLight += diffuseColor.rgb * (uSelf * (1.0 - 0.6 * uGlow) + uGlowK * uGlow);
+        outgoingLight *= 1.0 - uDark * uHides;
         vec2 ec = echoLight(vGW, uTime) * uGlow;
-        outgoingLight += diffuseColor.rgb * vec3(0.62, 0.8, 1.0) * ec.x * 0.6 + vec3(0.25, 0.75, 1.0) * ec.y * (0.16 + 0.28 * diffuseColor.g);
+        outgoingLight += diffuseColor.rgb * vec3(0.62, 0.8, 1.0) * ec.x * (0.6 + 0.35 * uDark) + vec3(0.25, 0.75, 1.0) * ec.y * (0.16 + 0.28 * diffuseColor.g);
         #include <opaque_fragment>`);
   };
   m.customProgramCacheKey = () => (leafy ? 'garden-leafy' : 'garden');

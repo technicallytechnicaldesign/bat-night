@@ -1,6 +1,6 @@
 // Dinner. Hard to see in the dark until a squeak finds it.
 import * as THREE from './vendor/three.module.js';
-import { gardenMat } from './materials.js';
+import { gardenMat, U } from './materials.js';
 import { mergeColored, M, glowTexture, clamp } from './util.js';
 import { groundHeight, POND } from './world.js';
 
@@ -75,7 +75,8 @@ export class Bug {
     this.lit = Math.max(0, this.lit - dt / 4.5);
     const l = Math.min(1, this.lit * 1.6);
     this.mat.emissiveIntensity = 0.07 + l * 0.38;
-    this.glow.material.opacity = 0.05 + l * (0.42 + 0.1 * Math.sin(t * 8));
+    this.mat.userData.hides.value = 1 - l; // in the dark it only shows while the echo is fresh
+    this.glow.material.opacity = 0.05 * (1 - U.uDark.value) + l * (0.42 + 0.1 * Math.sin(t * 8));
     if (this.eaten >= 0) { // into the mouth, getting smaller
       this.eaten += dt * 4.5;
       this.pos.lerp(mouth, Math.min(1, this.eaten));
@@ -155,7 +156,7 @@ export class Swarm {
       if (!b.update(dt, t, mouth)) { b.remove(this.scene); this.list.splice(this.list.indexOf(b), 1); continue; }
       if (b.flower && this.kind === 'ore' && (b.rustleIn -= dt) < 0) { // it gives itself away
         b.rustleIn = 3 + Math.random() * 2;
-        if (b.pos.distanceTo(S.lady) < 17) { b.lit = Math.max(b.lit, 0.75); onRustle(b); }
+        if (b.pos.distanceTo(S.lady) < 17) { b.lit = Math.max(b.lit, S.hunt ? 0.3 : 0.75); onRustle(b); }
       }
     }
   }
